@@ -1,0 +1,10 @@
+# frontend (vanilla html/css/ts)
+node_modules/
+dist/
+build/
+.cache/
+.parcel-cache/
+.vite/
+*.tsbuildinfo
+**/*.js.map
+**/*.d.ts.map

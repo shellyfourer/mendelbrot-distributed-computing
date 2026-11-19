@@ -1,0 +1,8 @@
+# shared (backend files used by coordinator and worker)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
