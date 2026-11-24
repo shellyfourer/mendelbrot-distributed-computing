@@ -8,6 +8,5 @@ build/
 *.tsbuildinfo
 **/*.js.map
 **/*.d.ts.map
-pnpm-lock.yaml
 playwright-report
 test-results
