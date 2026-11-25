@@ -1,10 +1,13 @@
 body {
   margin: 0;
+  padding-top: 16px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 100vh;
+  gap: 16px;
 }
 
 #canvas-container {
@@ -25,4 +28,5 @@ body {
   display: flex;
   flex-direction: row;
   align-items: center;
+  gap: 24px;
 }
