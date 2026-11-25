@@ -1,0 +1,25 @@
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.canvas-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.canvas-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#mandelbrot-renderer {
+  width: 800px;
+  height: 600px;
+  background-color: purple;
+  display: block;
+}
+
