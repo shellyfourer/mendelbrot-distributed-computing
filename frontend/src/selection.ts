@@ -25,22 +25,29 @@ export function initSelection(
   });
 
   overlay.addEventListener("mousemove", (e) => {
-    if (!isDragging) return;
-
     const rect = overlay.getBoundingClientRect();
     const currentX = e.clientX - rect.left;
+    const currentY = e.clientY - rect.top;
 
-    // lock the selection to the 4:3 aspect ratio of the canvas (800x600)
-    // if we do not do this, our image will get switched since we are always rendering 800x600
-    const width = currentX - startX;
-    const height = width * (600 / 800);
+    const v = getViewport();
+    const coordX = pixelToValue(currentX, overlay.width, v.xMin, v.xMax).toFixed(3);
+    const coordY = pixelToValue(currentY, overlay.height, v.yMin, v.yMax).toFixed(3);
 
     ctx.clearRect(0, 0, overlay.width, overlay.height);
-    drawAxis(ctx, getViewport(), overlay.width, overlay.height);
+    drawAxis(ctx, v, overlay.width, overlay.height);
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(startX, startY, width, height);
+    if (isDragging) {
+      const width = currentX - startX;
+      const height = width * (600 / 800);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(startX, startY, width, height);
+    }
+
+    // show coordinates next to the cursor
+    ctx.font = "12px sans-serif";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.fillText(`${coordX}, ${coordY}`, currentX + 10, currentY - 10);
   });
 
   overlay.addEventListener("mouseup", (e) => {
