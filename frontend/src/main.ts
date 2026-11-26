@@ -1,26 +1,41 @@
+import { state } from "./state.js";
 import { drawAxis } from "./canvas.js";
-import { Viewport } from "./types.js";
 import { initSelection } from "./selection.js";
 
-let viewport: Viewport = { xMin: -2.5, xMax: 1, yMin: -1.25, yMax: 1.25 };
+const canvas = document.getElementById("mandelbrot-renderer") as HTMLCanvasElement | null;
+const iterationsInput = document.getElementById("max-iterations") as HTMLInputElement | null;
+const renderButton = document.getElementById("render-button") as HTMLButtonElement | null;
 
-const baseCanvas = document.getElementById("mandelbrot-renderer") as HTMLCanvasElement;
+if (canvas) {
+  const img = new Image();
+  img.onload = () => canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+  img.src = "./assets/placeholder.png";
+}
 
-const overlay = document.createElement("canvas");
-overlay.width = 800;
-overlay.height = 600;
-overlay.classList.add("canvas-overlay");
-baseCanvas.parentElement!.appendChild(overlay);
+if (iterationsInput && renderButton) {
+  iterationsInput.value = String(state.maxIterations);
+  renderButton.addEventListener("click", () => {
+    state.maxIterations = Number(iterationsInput.value) || state.maxIterations;
+  });
+}
 
-const ctx = overlay.getContext("2d")!;
-drawAxis(ctx, viewport, 800, 600);
+if (canvas) {
+  const overlay = document.createElement("canvas");
+  overlay.width = 800;
+  overlay.height = 600;
+  overlay.classList.add("canvas-overlay");
+  canvas.parentElement!.appendChild(overlay);
 
-initSelection(
-  overlay,
-  () => viewport,
-  (newViewport) => {
-    viewport = newViewport;
-    drawAxis(ctx, viewport, 800, 600);
-    console.log("new viewport:", viewport);
-  },
-);
+  const ctx = overlay.getContext("2d")!;
+  drawAxis(ctx, state.viewport, 800, 600);
+
+  initSelection(
+    overlay,
+    () => state.viewport,
+    (newViewport) => {
+      state.viewport = newViewport;
+      drawAxis(ctx, state.viewport, 800, 600);
+      console.log("new viewport:", state.viewport);
+    },
+  );
+}

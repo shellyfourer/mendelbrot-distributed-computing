@@ -1,4 +1,4 @@
-import { Viewport } from "./types.js";
+import { Viewport } from "./state.js";
 import { pixelToValue } from "./coords.js"; //we need this to convert selected pixels into complex plane values
 import { drawAxis } from "./canvas.js"; //we need this to redraw the axis when the user drags the selection
 

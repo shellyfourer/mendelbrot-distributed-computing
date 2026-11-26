@@ -1,4 +1,4 @@
-import { Viewport } from "./types.js";
+import { Viewport } from "./state.js";
 
 export function drawAxis(
   ctx: CanvasRenderingContext2D,

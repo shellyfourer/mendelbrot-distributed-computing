@@ -2,13 +2,32 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mandelbrot Viewer</title>
     <link rel="stylesheet" href="./styles/style.css" />
   </head>
   <body>
-    <div class="canvas-wrapper">
-      <canvas id="mandelbrot-renderer"></canvas>
+    <div id="canvas-container">
+      <canvas id="mandelbrot-renderer" width="800" height="600"></canvas>
     </div>
-    <script type="module" src="dist/main.js"></script>
+
+    <div id="mandelbrot-controller">
+      <div class="control-group">
+        <label for="max-iterations">Max Iterations</label>
+        <input
+          id="max-iterations"
+          class="iteration-selector"
+          type="number"
+          min="1"
+          max="10000"
+          step="10"
+          value="100"
+        />
+      </div>
+
+      <button id="render-button" class="primary-button" type="button">SUBMIT</button>
+    </div>
+
+    <script type="module" src="./dist/main.js"></script>
   </body>
 </html>
