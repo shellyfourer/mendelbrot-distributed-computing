@@ -14,6 +14,7 @@ body {
   position: absolute;
   top: 0;
   left: 0;
+  cursor: crosshair;
 }
 
 #mandelbrot-renderer {
