@@ -11,6 +11,9 @@ def test_create_render_success():
             "x_max": -0.25,
             "y_min": 0.1,
             "y_max": 0.6,
+            "width": 1920,
+            "height": 1080,
+            "max_iterations": 500,
         },
     )
 
@@ -24,6 +27,9 @@ def test_create_render_success():
             "x_max": -0.25,
             "y_min": 0.1,
             "y_max": 0.6,
+            "width": 1920,
+            "height": 1080,
+            "max_iterations": 500,
         },
     }
 
@@ -36,6 +42,9 @@ def test_create_render_invalid_coordinate_type():
             "x_max": -0.25,
             "y_min": 0.1,
             "y_max": 0.6,
+            "width": 1920,
+            "height": 1080,
+            "max_iterations": 500,
         },
     )
 
@@ -50,6 +59,9 @@ def test_create_render_rejects_extra_fields():
             "x_max": -0.25,
             "y_min": 0.1,
             "y_max": 0.6,
+            "width": 1920,
+            "height": 1080,
+            "max_iterations": 500,
             "unexpected_field": "not allowed",
         },
     )
