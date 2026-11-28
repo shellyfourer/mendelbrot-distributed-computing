@@ -5,10 +5,8 @@ from coordinator.services.tilingService import TilingService
 
 
 class TestTilingService(unittest.TestCase):
-    def test_splitTasks_returns_list(self):
-        #Arrange
-        tiling_service = TilingService()
-        request = RenderRequest(
+    def make_request(self):
+        return RenderRequest(
             x_min= -2.5,
             x_max = 1,
             y_min = -1.25,
@@ -17,6 +15,11 @@ class TestTilingService(unittest.TestCase):
             height = 600,
             max_iterations= 100
         )
+
+    def test_splitTasks_returns_list(self):
+        #Arrange
+        tiling_service = TilingService()
+        request = self.make_request()
 
         #Act
         test_splitting = tiling_service.split_tasks(request)
