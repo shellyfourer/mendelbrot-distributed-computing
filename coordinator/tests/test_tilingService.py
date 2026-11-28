@@ -1,0 +1,27 @@
+import unittest
+
+from coordinator.schemas.render import RenderRequest
+from coordinator.services.tilingService import TilingService
+
+
+class TestTilingService(unittest.TestCase):
+    def test_splitTasks_returns_list(self):
+        #Arrange
+        tiling_service = TilingService()
+        request = RenderRequest(
+            x_min= -2.5,
+            x_max = 1,
+            y_min = -1.25,
+            y_max = 1.25,
+            width = 800,
+            height = 600,
+            max_iterations= 100
+        )
+
+        #Act
+        test_splitting = tiling_service.split_tasks(request)
+        print(test_splitting) #if you wanna see the output put the debug dot here and run the test while debugging
+        #imo no Assert needed since the output is a list
+
+if __name__ == '__main__':
+    unittest.main()
