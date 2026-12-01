@@ -1,7 +1,6 @@
 import { Viewport } from "./state.js";
 
-// No trailing slash is the REST convention (main branch currently uses /api/renders/)
-const API_URL = "http://localhost:8000/api/renders";
+const API_URL = "http://localhost:8000/api/renders/";
 
 // Snake case converter
 export interface RenderRequest {
