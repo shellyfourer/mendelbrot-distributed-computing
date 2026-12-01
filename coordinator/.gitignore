@@ -10,3 +10,7 @@ venv/
 .coverage
 htmlcov/
 dask-worker-space/
+
+# Environment variables and secrets
+.env
+.env.*

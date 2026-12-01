@@ -7,8 +7,7 @@ router = APIRouter(
     tags=["renders"]
 )
 
-# NOTE: On the main branch this uses "/" (trailing slash)
-@router.post("", response_model=RenderResponse)
+@router.post("/", response_model=RenderResponse)
 async def create_render(coordinates: RenderRequest):
 
     return RenderResponse(
