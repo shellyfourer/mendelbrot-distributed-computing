@@ -13,4 +13,3 @@ dask-worker-space/
 
 # Environment variables and secrets
 .env
-.env.*
