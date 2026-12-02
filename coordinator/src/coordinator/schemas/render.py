@@ -1,4 +1,6 @@
 from pydantic import BaseModel, ConfigDict
+from src.coordinator.schemas.Tile import Tile
+from typing import List
 
 class RenderRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -15,3 +17,4 @@ class RenderResponse(BaseModel):
     status: str
     message: str
     coordinates: RenderRequest
+    tileList: List[Tile]
