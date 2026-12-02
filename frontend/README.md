@@ -33,17 +33,17 @@ The coordinator must be running on `http://localhost:8000` and must allow the fr
 
 ## Scripts
 
-| Command | Description |
-| --- | --- |
-| `pnpm dev` | Serve the project locally |
-| `pnpm build` | Type-check and compile to `dist/` |
-| `pnpm watch` | Compile on change |
-| `pnpm test` | Run unit tests (Vitest, jsdom) |
-| `pnpm test:e2e` | Run Playwright tests (see note below) |
-| `pnpm lint` / `pnpm lint:fix` | ESLint |
-| `pnpm format` / `pnpm format:check` | Prettier |
-| `pnpm check` | ESLint and Prettier check (what CI runs) |
-| `pnpm fix` | ESLint fix and Prettier write |
+| Command                             | Description                              |
+| ----------------------------------- | ---------------------------------------- |
+| `pnpm dev`                          | Serve the project locally                |
+| `pnpm build`                        | Type-check and compile to `dist/`        |
+| `pnpm watch`                        | Compile on change                        |
+| `pnpm test`                         | Run unit tests (Vitest, jsdom)           |
+| `pnpm test:e2e`                     | Run Playwright tests (see note below)    |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint                                   |
+| `pnpm format` / `pnpm format:check` | Prettier                                 |
+| `pnpm check`                        | ESLint and Prettier check (what CI runs) |
+| `pnpm fix`                          | ESLint fix and Prettier write            |
 
 CI (`.github/workflows/ci.yml`) runs `pnpm build`, `pnpm check` and `pnpm test` on every push and pull request.
 
