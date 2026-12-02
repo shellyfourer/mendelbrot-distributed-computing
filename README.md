@@ -1,162 +1,95 @@
-# mendelbrot-distributed-computing
+# Distributed Mandelbrot
 
-# Mandelbrot Coordinator
+A system that renders the Mandelbrot set by splitting the work across multiple machines, built to demonstrate **secure distributed computing**. The user sees a Mandelbrot image in the browser, drags a box to zoom into a region, and the system recomputes that region across several workers and returns a new image.
 
-The coordinator is the backend component of the Mandelbrot distributed computing project. It provides an API for managing and coordinating distributed Mandelbrot computations.
+> **Status: work in progress.** The frontend and the coordinator API skeleton exist. Workers, the Dask integration, result verification, persistence and the security layer are not built yet. See [Current status](#current-status).
 
-The backend is built with Python, FastAPI and Dask Distributed.
+## Why Mandelbrot
 
-## Technologies
+It is heavy to compute, splits into fully independent pieces (every pixel has its own iteration chain), and is deterministic, so a result can be verified. That makes it a good workload for studying how to distribute calculations safely, quickly and accurately.
 
-- **Python 3.11+** – Programming language.
-- **uv** – Python package and project management.
-- **FastAPI** – Backend API framework.
-- **Uvicorn** – ASGI server for running the API.
-- **Pydantic** – Data validation and settings management.
-- **Dask Distributed** – Distributed computation and task scheduling.
-- **Pytest** – Automated testing.
-- **HTTPX** – HTTP client for API testing.
-- **Ruff** – Python linting and formatting.
+Each pixel is one point `c` on the complex plane, and the iteration `z = z² + c` (starting from `z = 0`) runs until `|z|` exceeds 2 or the maximum number of iterations is reached. The iteration count becomes the pixel's colour.
 
-## Project Structure
+## Architecture
 
 ```text
-coordinator/
-├── src/
-│   └── coordinator/
-│       ├── __init__.py
-│       ├── main.py
-│       ├── api/              # API endpoints and routing
-│       ├── schemas/          # Request and response models
-│       ├── services/         # Application logic
-│       ├── infrastructure/   # External integrations and infrastructure
-│       └── core/             # Core configuration and shared functionality
-│
-├── tests/                    # Automated tests
-├── pyproject.toml            # Project configuration and dependencies
-├── uv.lock                   # Locked dependency versions
-├── .gitignore
-└── README.md
+Browser (vanilla TypeScript)
+   │  POST /api/renders
+   ▼
+Reverse proxy (HTTPS)
+   ▼
+Coordinator VM ── FastAPI ── splits region into tiles ── PostgreSQL (job/task state)
+   │
+   ▼  Dask scheduler (mutual TLS)
+Worker VMs ── Dask workers + NumPy + C++ kernel (nanobind)
 ```
 
-## Prerequisites
+Request flow for one zoom:
 
-- Python 3.11 or newer
-- uv
+1. The user drags a box; the frontend converts pixel corners to complex-plane coordinates.
+2. The frontend sends the region, image size and `max_iterations` to the coordinator.
+3. The coordinator validates it and splits the region into tiles (8 × 8 = 64 by default).
+4. Tiles are dispatched to Dask workers, which compute iteration counts.
+5. The coordinator verifies, stores and stitches the tiles into a PNG, and the frontend displays it.
 
-Install uv on Windows using PowerShell:
+Network isolation relies on OpenVPN, firewall segmentation and mutual TLS; only the reverse proxy is publicly reachable. The full design is in [`docs/`](docs/) (see *Distributed Mandelbrot Technical Design*).
 
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
+## Repository layout
 
-Verify the installation:
+| Path | Contents | Status |
+| --- | --- | --- |
+| [`frontend/`](frontend/README.md) | Browser UI: canvas, drag-to-zoom, coordinate axes, API client | Partially implemented |
+| [`coordinator/`](coordinator/README.md) | FastAPI service: request validation, tiling, (planned) Dask dispatch | Partially implemented |
+| `worker/` | Dask worker with C++ kernel | Empty placeholder |
+| `shared/` | Shared code and contracts | Empty placeholder |
+| `docs/` | Research reports, project plan and technical design (PDF) | Complete |
+| `.github/workflows/ci.yml` | CI: frontend build, lint/format check and unit tests | Frontend only |
 
-```powershell
-uv --version
-```
+## Quick start
 
-## Installation
+Run the coordinator and the frontend side by side. The frontend calls `http://localhost:8000`, so use that port for the coordinator.
 
-Clone the repository and navigate to the coordinator directory:
+**1. Coordinator** (Python 3.11+, [uv](https://docs.astral.sh/uv/))
 
-```powershell
+```bash
 cd coordinator
-```
-
-Install the project and its development dependencies:
-
-```powershell
+cp .env.example .env        # then set CORS_ORIGINS in .env to your local host and IP
 uv sync --extra dev
-```
-
-This automatically creates a virtual environment (`.venv`) and installs the dependencies specified in `pyproject.toml` and `uv.lock`.
-
-## Running the Coordinator
-
-Start the development server:
-
-```powershell
 uv run uvicorn coordinator.main:app --reload
 ```
 
-The API will be available at:
+**2. Frontend** (Node 22+, [pnpm](https://pnpm.io/) 10)
 
-- API: http://127.0.0.1:8000
-- Interactive API documentation: http://127.0.0.1:8000/docs
-- Health check: http://127.0.0.1:8000/health
-
-The `--reload` option automatically restarts the server when source files change.
-
-## Development
-
-### Running tests
-
-```powershell
-uv run pytest
+```bash
+cd frontend
+pnpm install
+pnpm build                  # compiles TypeScript to dist/
+pnpm dev                    # serves the frontend locally
 ```
 
-### Running Ruff
+Open the local address printed by `pnpm dev`, drag a box on the canvas, then press **SUBMIT**. At this stage the coordinator only echoes the request back (see the browser console); no image is computed yet.
 
-Check code quality:
+Details, scripts and tests are in each component's README.
 
-```powershell
-uv run ruff check .
-```
+## Current status
 
-Automatically fix supported linting issues:
+Done:
 
-```powershell
-uv run ruff check . --fix
-```
+- Frontend canvas with placeholder image, axes overlay, cursor coordinates and drag-to-zoom selection.
+- Frontend API client and the `POST /api/renders/` endpoint with strict request validation and CORS.
+- Tiling service that splits a render request into 64 tiles.
+- CI for the frontend; unit tests for the coordinate conversion, the endpoint and the tiling service.
 
-Format Python files:
+Not done yet:
 
-```powershell
-uv run ruff format .
-```
+- Dask scheduler integration and the worker VMs (C++ kernel via nanobind).
+- Job and task persistence in PostgreSQL, result verification and retries.
+- Returning and displaying the rendered image; WebSocket progress updates.
+- OpenVPN, mutual TLS and the reverse proxy.
+- CI for the coordinator.
 
-### Managing dependencies
+## Workflow
 
-Add a dependency:
-
-```powershell
-uv add package-name
-```
-
-Remove a dependency:
-
-```powershell
-uv remove package-name
-```
-
-Synchronize the environment after dependency changes:
-
-```powershell
-uv sync --extra dev
-```
-
-## Dependency Management
-
-Dependencies are managed using two files:
-
-- `pyproject.toml` defines project metadata and dependency requirements.
-- `uv.lock` records the exact resolved dependency versions to ensure consistent environments across developers.
-
-Both files should be committed to Git.
-
-Each developer maintains their own local `.venv` directory. Virtual environments and generated files are excluded from version control.
-
-## Current Development Status
-
-The initial project structure and Python development environment are established.
-
-Planned development includes:
-
-- FastAPI endpoint implementation.
-- Request and response schema definitions.
-- Mandelbrot computation orchestration.
-- Dask scheduler integration.
-- Distributed worker communication.
-- Error handling and monitoring.
-- Automated unit and integration tests.
+- `main` is the stable branch; day-to-day work is merged through `dev`.
+- Feature branches are named `feat/<name>` and merged by pull request.
+- Commits follow Conventional Commits, e.g. `feat(frontend): ...`, `chore(coordinator): ...`.
