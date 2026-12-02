@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "serve .",
+    "dev": "serve . -l 5173",
     "build": "tsc",
     "watch": "tsc --watch",
     "test": "vitest --passWithNoTests",
