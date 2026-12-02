@@ -1,7 +1,9 @@
 from fastapi.testclient import TestClient
+
 from coordinator.main import app
 
 client = TestClient(app)
+
 
 def test_create_render_success():
     response = client.post(

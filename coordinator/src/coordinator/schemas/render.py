@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
+
 class RenderRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -10,6 +11,7 @@ class RenderRequest(BaseModel):
     width: int
     height: int
     max_iterations: int
+
 
 class RenderResponse(BaseModel):
     status: str

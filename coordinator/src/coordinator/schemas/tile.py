@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
+
 class Tile(BaseModel):
     model_config = ConfigDict(extra="forbid")
     x0: int
