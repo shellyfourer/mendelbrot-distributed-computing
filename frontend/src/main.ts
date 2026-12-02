@@ -1,6 +1,7 @@
 import { state } from "./state.js";
 import { drawAxis } from "./canvas.js";
 import { initSelection } from "./selection.js";
+import { sendRenderRequest } from "./api.js";
 
 const canvas = document.getElementById("mandelbrot-renderer") as HTMLCanvasElement | null;
 const iterationsInput = document.getElementById("max-iterations") as HTMLInputElement | null;
@@ -12,10 +13,22 @@ if (canvas) {
   img.src = "./assets/placeholder.png";
 }
 
-if (iterationsInput && renderButton) {
+if (iterationsInput && renderButton && canvas) {
   iterationsInput.value = String(state.maxIterations);
-  renderButton.addEventListener("click", () => {
+  renderButton.addEventListener("click", async () => {
     state.maxIterations = Number(iterationsInput.value) || state.maxIterations;
+
+    try {
+      const result = await sendRenderRequest(
+        state.viewport,
+        canvas.width,
+        canvas.height,
+        state.maxIterations,
+      );
+      console.log("render response:", result);
+    } catch (error) {
+      console.error("Failed to send render request:", error);
+    }
   });
 }
 

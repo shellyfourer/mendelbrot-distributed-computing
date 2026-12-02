@@ -15,3 +15,4 @@ async def create_render(coordinates: RenderRequest):
         message="Coordinates successfully received by the coordinator.",
         coordinates=coordinates
     )
+    
