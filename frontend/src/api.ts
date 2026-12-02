@@ -1,6 +1,6 @@
 import { Viewport } from "./state.js";
 
-const API_URL = "http://localhost:8000/api/renders/";
+const API_URL = "http://localhost:8000/api/renders";
 
 // Snake case converter
 export interface RenderRequest {
@@ -13,11 +13,25 @@ export interface RenderRequest {
   max_iterations: number;
 }
 
+// Matches the backend Tile
+export interface Tile {
+  x0: number;
+  y0: number;
+  w: number;
+  h: number;
+  x_min: number;
+  y_max: number;
+  step_x: number;
+  step_y: number;
+  max_iter: number;
+}
+
 // Matches the backend RenderResponse schema
 export interface RenderResponse {
   status: string;
   message: string;
   coordinates: RenderRequest;
+  tileList: Tile[];
 }
 
 export async function sendRenderRequest(
