@@ -8,6 +8,9 @@ jobs:
   coordinator-build:
     runs-on: ubuntu-latest
 
+    env:
+      CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
+
     defaults:
       run:
         working-directory: coordinator
@@ -31,6 +34,9 @@ jobs:
 
   coordinator-test:
     runs-on: ubuntu-latest
+
+    env:
+      CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
 
     defaults:
       run:
