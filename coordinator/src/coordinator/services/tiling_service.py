@@ -1,5 +1,5 @@
-from src.coordinator.schemas.render import RenderRequest
-from src.coordinator.schemas.Tile import Tile
+from coordinator.schemas.render import RenderRequest
+from coordinator.schemas.tile import Tile
 
 
 class TilingService:
@@ -18,10 +18,17 @@ class TilingService:
                 y0 = j * request.height // self._rows
                 y1 = (j + 1) * request.height // self._rows
 
-                tiles.append(Tile(
-                    x0=x0, y0=y0, w=x1 - x0, h=y1 - y0,
-                    x_min=request.x_min, y_max=request.y_max,
-                    step_x=step_x, step_y=step_y, max_iter=request.max_iterations,
-                ))
+                tiles.append(
+                    Tile(
+                        x0=x0,
+                        y0=y0,
+                        w=x1 - x0,
+                        h=y1 - y0,
+                        x_min=request.x_min,
+                        y_max=request.y_max,
+                        step_x=step_x,
+                        step_y=step_y,
+                        max_iter=request.max_iterations,
+                    )
+                )
         return tiles
-    #Pee pee poo poo
