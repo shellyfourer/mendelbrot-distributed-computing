@@ -1,5 +1,5 @@
-from src.coordinator.schemas.render import RenderRequest
-from src.coordinator.schemas.tile import Tile
+from coordinator.schemas.render import RenderRequest
+from coordinator.schemas.tile import Tile
 
 
 class TilingService:

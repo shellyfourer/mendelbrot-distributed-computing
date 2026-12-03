@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict
-from src.coordinator.schemas.Tile import Tile
-from typing import List
+
+from coordinator.schemas.tile import Tile
 
 
 class RenderRequest(BaseModel):
@@ -20,4 +20,4 @@ class RenderResponse(BaseModel):
     message: str
     coordinates: RenderRequest
 
-    tileList: List[Tile]
+    tileList: list[Tile]
