@@ -7,7 +7,7 @@ client = TestClient(app)
 
 def test_create_render_success():
     response = client.post(
-        "/api/renders/",
+        "/api/renders",
         json={
             "x_min": -0.75,
             "x_max": -0.25,
@@ -52,7 +52,7 @@ def test_create_render_success():
 
 def test_create_render_invalid_coordinate_type():
     response = client.post(
-        "/api/renders/",
+        "/api/renders",
         json={
             "x_min": "hello",
             "x_max": -0.25,
@@ -69,7 +69,7 @@ def test_create_render_invalid_coordinate_type():
 
 def test_create_render_rejects_extra_fields():
     response = client.post(
-        "/api/renders/",
+        "/api/renders",
         json={
             "x_min": -0.75,
             "x_max": -0.25,

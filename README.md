@@ -2,7 +2,7 @@
 
 A system that renders the Mandelbrot set by splitting the work across multiple machines, built to demonstrate **secure distributed computing**. The user sees a Mandelbrot image in the browser, drags a box to zoom into a region, and the system recomputes that region across several workers and returns a new image.
 
-> **Status: work in progress.** The frontend and the coordinator API skeleton exist. Workers, the Dask integration, result verification, persistence and the security layer are not built yet. See [Current status](#current-status).
+> **Status: work in progress.** The frontend talks to the coordinator, and the coordinator splits each request into tiles and returns them. Workers, the Dask integration, result verification, persistence and the security layer are not built yet. See [Current status](#current-status).
 
 ## Why Mandelbrot
 
@@ -39,11 +39,11 @@ Network isolation relies on OpenVPN, firewall segmentation and mutual TLS; only 
 | Path | Contents | Status |
 | --- | --- | --- |
 | [`frontend/`](frontend/README.md) | Browser UI: canvas, drag-to-zoom, coordinate axes, API client | Partially implemented |
-| [`coordinator/`](coordinator/README.md) | FastAPI service: request validation, tiling, (planned) Dask dispatch | Partially implemented |
+| [`coordinator/`](coordinator/README.md) | FastAPI service: request validation, tiling, returns the tile list (Dask dispatch planned) | Partially implemented |
 | `worker/` | Dask worker with C++ kernel | Empty placeholder |
 | `shared/` | Shared code and contracts | Empty placeholder |
 | `docs/` | Research reports, project plan and technical design (PDF) | Complete |
-| `.github/workflows/ci.yml` | CI: frontend build, lint/format check and unit tests | Frontend only |
+| `.github/workflows/` | CI: `frontend-ci.yml` (build, lint/format check, unit tests) and `coordinator-ci.yml` (import check, Ruff, tests) | Active |
 
 ## Quick start
 
@@ -67,7 +67,7 @@ pnpm build                  # compiles TypeScript to dist/
 pnpm dev                    # serves the frontend locally
 ```
 
-Open the local address printed by `pnpm dev`, drag a box on the canvas, then press **SUBMIT**. At this stage the coordinator only echoes the request back (see the browser console); no image is computed yet.
+Open the local address printed by `pnpm dev`, drag a box on the canvas, then press **SUBMIT**. At this stage the coordinator echoes the request and returns the 64 tiles it split the region into (see the browser console); no image is computed yet.
 
 Details, scripts and tests are in each component's README.
 
@@ -76,9 +76,9 @@ Details, scripts and tests are in each component's README.
 Done:
 
 - Frontend canvas with placeholder image, axes overlay, cursor coordinates and drag-to-zoom selection.
-- Frontend API client and the `POST /api/renders/` endpoint with strict request validation and CORS.
-- Tiling service that splits a render request into 64 tiles.
-- CI for the frontend; unit tests for the coordinate conversion, the endpoint and the tiling service.
+- Frontend API client and the `POST /api/renders` endpoint with strict request validation and CORS.
+- Tiling service that splits a render request into 64 tiles; the endpoint returns the tile list and the frontend receives it.
+- CI for the frontend and the coordinator; unit tests for the coordinate conversion, the endpoint (including the tiles) and the tiling service.
 
 Not done yet:
 
@@ -86,7 +86,6 @@ Not done yet:
 - Job and task persistence in PostgreSQL, result verification and retries.
 - Returning and displaying the rendered image; WebSocket progress updates.
 - OpenVPN, mutual TLS and the reverse proxy.
-- CI for the coordinator.
 
 ## Workflow
 

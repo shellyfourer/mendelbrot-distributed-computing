@@ -11,8 +11,9 @@ Vanilla HTML, CSS and TypeScript (ES modules). There is no UI framework and no b
 - Cursor coordinates (complex-plane values) shown next to the pointer.
 - Drag-to-select: the selection box keeps the canvas 800:600 aspect ratio, and on release becomes the new viewport.
 - **Max Iterations** input and a **SUBMIT** button that POSTs the current viewport to the coordinator.
+- Receives the coordinator's response, including the list of tiles the region was split into (typed as `Tile` in `src/api.ts`).
 
-Not implemented yet: displaying the rendered image returned by the cluster, progress updates, and error feedback in the UI (responses and errors are currently only logged to the console).
+Not implemented yet: using the tiles, displaying the rendered image returned by the cluster, progress updates, and error feedback in the UI (responses and errors are currently only logged to the console).
 
 ## Prerequisites
 
@@ -45,7 +46,7 @@ The coordinator must be running on `http://localhost:8000` and must allow the fr
 | `pnpm check`                        | ESLint and Prettier check (what CI runs) |
 | `pnpm fix`                          | ESLint fix and Prettier write            |
 
-CI (`.github/workflows/ci.yml`) runs `pnpm build`, `pnpm check` and `pnpm test` on every push and pull request.
+CI (`.github/workflows/frontend-ci.yml`) runs `pnpm build`, `pnpm check` and `pnpm test` on every push and pull request.
 
 > **Playwright:** `playwright.config.ts` expects tests in `e2e/` and a server on `http://localhost:5000`, but no e2e tests exist yet and the dev server uses a different port. Align the port when the first e2e test is added.
 
@@ -63,7 +64,7 @@ frontend/
 │   ├── coords.test.ts      # Unit tests for coords
 │   ├── canvas.ts           # drawAxis: axes drawn with linear interpolation
 │   ├── selection.ts        # Drag-to-select overlay and cursor coordinates
-│   └── api.ts              # sendRenderRequest: POST to the coordinator
+│   └── api.ts              # sendRenderRequest + RenderRequest/RenderResponse/Tile types
 ├── dist/                   # Build output (git-ignored)
 ├── tsconfig.json
 ├── vitest.config.ts / vitest.setup.ts
@@ -78,7 +79,7 @@ frontend/
 
 **Pixels to coordinates.** `pixelToValue(px, canvasSize, min, max)` is a linear interpolation: `min + (px / canvasSize) * (max - min)`. `canvas.ts` uses the inverse to place the axes, and `selection.ts` uses it to turn the dragged box into a new viewport.
 
-**Render request.** `sendRenderRequest` POSTs JSON to `http://localhost:8000/api/renders/`. The API base URL is a constant in `src/api.ts`.
+**Render request.** `sendRenderRequest` POSTs JSON to `http://localhost:8000/api/renders`. The API base URL is a constant in `src/api.ts`.
 
 ```json
 {
@@ -92,7 +93,7 @@ frontend/
 }
 ```
 
-The coordinator currently answers `{ "status": "received", "message": "...", "coordinates": { ... } }`. The field names are snake_case to match the backend schema, so keep `RenderRequest` in `src/api.ts` in sync with `coordinator/src/coordinator/schemas/render.py`. The coordinator rejects unknown fields and wrong types with HTTP 422.
+The coordinator currently answers `{ "status": "received", "message": "...", "coordinates": { ... }, "tileList": [ ... ] }`, where each tile is `{ x0, y0, w, h, x_min, y_max, step_x, step_y, max_iter }`. The request fields are snake_case to match the backend schema (the list is `tileList`), so keep `RenderRequest`, `RenderResponse` and `Tile` in `src/api.ts` in sync with `coordinator/src/coordinator/schemas/`. The coordinator rejects unknown fields and wrong types with HTTP 422.
 
 ## Known limitations
 
