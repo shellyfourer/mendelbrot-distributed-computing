@@ -1,0 +1,60 @@
+name: Coordinator CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  coordinator-build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: coordinator
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: coordinator/pyproject.toml
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Build
+        run: python -c "from coordinator.main import app"
+
+  coordinator-test:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: coordinator
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: coordinator/pyproject.toml
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Check
+        run: ruff check .
+
+      - name: Format check
+        run: ruff format --check --diff .
+
+      - name: Unit tests
+        run: pytest
