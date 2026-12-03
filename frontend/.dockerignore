@@ -1,0 +1,11 @@
+node_modules
+dist
+playwright-report
+test-results
+.prettierignore
+.prettierrc
+eslint.config.js
+vitest.config.ts
+vitest.setup.ts
+playwright.config.ts
+e2e
