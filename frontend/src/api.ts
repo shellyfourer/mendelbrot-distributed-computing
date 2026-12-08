@@ -13,11 +13,17 @@ export interface RenderRequest {
   max_iterations: number;
 }
 
+export interface RenderStatusResponse {
+  render_id?: string; //string for uuid, number for only id
+  status: string;
+}
+
 // Matches the backend RenderResponse schema
 export interface RenderResponse {
   status: string;
   message: string;
   coordinates: RenderRequest;
+  render_id?: string;
 }
 
 export async function sendRenderRequest(
@@ -47,4 +53,26 @@ export async function sendRenderRequest(
   }
 
   return (await response.json()) as RenderResponse;
+}
+
+export async function getRenderStatus(renderId: string): Promise<RenderStatusResponse> {
+  const response = await fetch(`${API_URL}${encodeURIComponent(renderId)}`, {
+    method: "GET",
+  });
+  if (!response.ok) {
+    throw new Error(`Render request failed: ${response.status}`);
+  }
+
+  return (await response.json()) as RenderStatusResponse;
+}
+
+export async function getRenderImage(renderId: string): Promise<Blob> {
+  //its a blob because of pixels
+  const response = await fetch(`${API_URL}${encodeURIComponent(renderId)}/image`, {
+    method: "GET",
+  });
+  if (!response.ok) {
+    throw new Error(`Render request failed: ${response.status}`);
+  }
+  return await response.blob();
 }
