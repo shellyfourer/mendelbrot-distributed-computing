@@ -12,8 +12,8 @@ import time
 import pytest
 from dask.distributed import LocalCluster
 
-import src.coordinator.services.distribution_service as ds
-from src.coordinator.services.distribution_service import DistributionService, Task
+import coordinator.services.distribution_service as ds
+from coordinator.services.distribution_service import DistributionService, Task
 
 
 class FakeFuture:
