@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
+
 class RenderRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

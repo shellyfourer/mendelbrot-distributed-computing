@@ -11,8 +11,8 @@ import time
 import pytest
 from dask.distributed import LocalCluster
 
-import src.coordinator.services.distributionService as ds
-from src.coordinator.services.distributionService import DistributionService, Task
+import src.coordinator.services.distribution_service as ds
+from src.coordinator.services.distribution_service import DistributionService, Task
 
 
 class FakeFuture:
@@ -23,7 +23,7 @@ class FakeFuture:
             try:
                 self.value = func(*args)
                 self.status = "finished"
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - mimics a future, must capture any error
                 self.error, self.status = e, "error"
 
     def done(self):
@@ -201,6 +201,6 @@ def test_real_dask_cluster_dies_midway():
         assert failed == []
     finally:
         timer.cancel()
-        for n in clusters:
+        for n, cluster in clusters.items():
             clients[n].close()
-            clusters[n].close()
+            cluster.close()

@@ -1,7 +1,7 @@
 import unittest
 
 from coordinator.schemas.render import RenderRequest
-from coordinator.services.tilingService import TilingService
+from coordinator.services.tiling_service import TilingService
 
 
 class TestTilingService(unittest.TestCase):

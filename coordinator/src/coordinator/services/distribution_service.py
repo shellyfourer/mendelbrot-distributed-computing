@@ -1,8 +1,11 @@
+import logging
 import time
 from dataclasses import dataclass, field
 from queue import LifoQueue
 
 from dask.distributed import LocalCluster
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -41,6 +44,7 @@ class DistributionService:
                 return 0
             return sum(client.nthreads().values())
         except Exception:
+            logger.warning("Could not reach cluster, treating it as down", exc_info=True)
             return 0
 
     def _check_clusters(self):
@@ -61,7 +65,7 @@ class DistributionService:
                     self.results.append(future.result(timeout=2))
                     continue
                 except Exception:
-                    pass
+                    logger.warning("Could not fetch result from %s, requeueing", name, exc_info=True)
             self.task_queue.put(task)
 
     def _next_task(self, name):
@@ -97,6 +101,7 @@ class DistributionService:
                 try:
                     future = client.submit(task.func, *task.args, pure=False)
                 except Exception:
+                    logger.warning("Could not submit task to %s", name, exc_info=True)
                     self.task_queue.put(task)
                     self._cluster_failed(name)
                     break
@@ -109,7 +114,7 @@ class DistributionService:
                 continue
             try:
                 result = future.result(timeout=5)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - a task can raise anything
                 del self.running[future]
                 print(f"task {task.args} failed on {name} ({type(e).__name__}), requeueing")
                 self.task_queue.put(task)
@@ -134,6 +139,6 @@ if __name__ == "__main__":
     print(sorted(results))
     print("failed:", failed)
 
-    for name in clients:
-        clients[name].close()
+    for name, client in clients.items():
+        client.close()
         clusters[name].close()
