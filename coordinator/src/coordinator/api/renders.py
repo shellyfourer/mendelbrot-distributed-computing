@@ -8,7 +8,7 @@ router = APIRouter(prefix="/api/renders", tags=["renders"])
 tiling_service = TilingService()  # default is 8x8 tiles
 
 
-@router.post("/", response_model=RenderResponse)
+@router.post("", response_model=RenderResponse)
 async def create_render(coordinates: RenderRequest):
     tile_list = tiling_service.split_tasks(coordinates)
 

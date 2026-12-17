@@ -4,7 +4,7 @@ The coordinator is the backend entry point of the distributed Mandelbrot project
 
 Built with Python, FastAPI and Dask Distributed.
 
-> **Status:** the HTTP API, validation, CORS and the tiling service are implemented. Dispatching tiles to Dask, persistence, result verification and image assembly are not yet.
+> **Status:** the HTTP API, validation, CORS and the tiling service are implemented, and the render endpoint returns the tile list. Dispatching tiles to Dask, persistence, result verification and image assembly are not yet.
 
 ## Technologies
 
@@ -14,7 +14,7 @@ Built with Python, FastAPI and Dask Distributed.
 - **Pydantic** / **pydantic-settings** – validation and configuration
 - **Dask Distributed** – planned task scheduling (declared dependency, not yet used)
 - **Pytest** + **HTTPX** – tests
-- **Ruff** – linting and formatting
+- **Ruff** – linting and formatting (enforced in CI)
 
 ## Prerequisites
 
@@ -61,9 +61,9 @@ The frontend expects the API on port 8000.
 
 Returns `{"status": "healthy"}`.
 
-### `POST /api/renders/`
+### `POST /api/renders`
 
-Receives a render request. Unknown fields are rejected and types are validated (HTTP 422 on failure).
+Receives a render request, splits it into tiles and returns them. Unknown fields are rejected and types are validated (HTTP 422 on failure).
 
 Request body:
 
@@ -86,23 +86,28 @@ Request body:
 }
 ```
 
-Current response (`200`): the request is only acknowledged, not yet computed.
+Current response (`200`): the request is acknowledged and the tiles are returned, but nothing is computed yet. `tileList` holds 64 tiles (8 × 8); one is shown here.
 
 ```json
 {
   "status": "received",
   "message": "Coordinates successfully received by the coordinator.",
-  "coordinates": { "x_min": -0.75, "x_max": -0.25, "y_min": 0.1, "y_max": 0.6, "width": 1920, "height": 1080, "max_iterations": 500 }
+  "coordinates": { "x_min": -0.75, "x_max": -0.25, "y_min": 0.1, "y_max": 0.6, "width": 1920, "height": 1080, "max_iterations": 500 },
+  "tileList": [
+    { "x0": 0, "y0": 0, "w": 240, "h": 135, "x_min": -0.75, "y_max": 0.6, "step_x": 0.00026, "step_y": 0.00046, "max_iter": 500 }
+  ]
 }
 ```
 
 The technical design plans `202 Accepted` with a `render_id` once jobs are persisted and dispatched.
 
+Routes are written without a trailing slash (`/api/renders`, following REST conventions). A request to `/api/renders/` is redirected (307) to the slash-less URL, so clients should use the slash-less form.
+
 CORS allows `GET` and `POST` with the `Content-Type` header from the configured origins.
 
 ## Tiling
 
-`TilingService.split_tasks(request)` divides the image into a grid (default 8 × 8 = 64 tiles) and returns a list of `Tile` objects. Each tile carries everything a worker needs to compute its pixels without receiving a list of points:
+`TilingService.split_tasks(request)` divides the image into a grid (default 8 × 8 = 64 tiles) and returns a list of `Tile` objects. The render endpoint calls it and returns the result as `tileList`. Each tile carries everything a worker needs to compute its pixels without receiving a list of points:
 
 | Field | Meaning |
 | --- | --- |
@@ -119,16 +124,16 @@ A worker computes the point for pixel `(px, py)` as `c_x = x_min + px * step_x` 
 coordinator/
 ├── src/coordinator/
 │   ├── main.py              # FastAPI app, CORS, /health
-│   ├── api/renders.py       # POST /api/renders/
+│   ├── api/renders.py       # POST /api/renders
 │   ├── schemas/
 │   │   ├── render.py        # RenderRequest / RenderResponse
-│   │   └── Tile.py          # Tile
+│   │   └── tile.py          # Tile
 │   ├── services/
-│   │   └── tilingService.py # Splits a request into tiles
+│   │   └── tiling_service.py # Splits a request into tiles
 │   └── core/config.py       # Settings (CORS_ORIGINS)
 ├── tests/
-│   ├── test_renders.py      # Endpoint tests
-│   └── test_tilingService.py
+│   ├── test_renders.py      # Endpoint tests (including the returned tiles)
+│   └── test_tiling_service.py
 ├── pyproject.toml           # Dependencies and tool configuration
 ├── .env.example
 └── README.md
@@ -145,13 +150,14 @@ uv run ruff format .              # format
 
 Add or remove dependencies with `uv add <package>` / `uv remove <package>`, then `uv sync --extra dev`.
 
+CI (`.github/workflows/coordinator-ci.yml`) installs the project on Python 3.12 and runs an import check, `ruff check`, `ruff format --check` and `pytest`. It reads `CORS_ORIGINS` from a GitHub repository variable of the same name, so that variable must be set.
+
 `*.lock` files are git-ignored in this repository, so `uv.lock` is not committed and each developer resolves dependencies locally from the version ranges in `pyproject.toml`.
 
 ### Known issues
 
-- `services/tilingService.py` imports with an `src.coordinator...` prefix, while the tests and the rest of the package use `coordinator...`. Make the import consistent before wiring the service into the API.
-- `test_tilingService.py` only prints the result; it has no assertions yet.
-- CI (`.github/workflows/ci.yml`) does not run the coordinator tests or Ruff yet.
+- `test_tiling_service.py` only prints the result; it has no assertions yet (the tile contents are asserted in `test_renders.py`).
+- The response field `tileList` is camelCase, while every other field is snake_case.
 
 ## Roadmap
 
