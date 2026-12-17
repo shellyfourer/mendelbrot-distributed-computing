@@ -5,6 +5,8 @@ from queue import LifoQueue
 
 from dask.distributed import LocalCluster
 
+from coordinator.services.verification_service import VerificationService
+
 logger = logging.getLogger(__name__)
 
 
@@ -16,7 +18,8 @@ class Task:
 
 
 class DistributionService:
-    def __init__(self, clients: dict):
+    def __init__(self, clients: dict, verifier: VerificationService | None = None):
+        self.verifier = verifier or VerificationService()
         self.clients = dict(clients)  # only the clusters we believe are healthy
         self.task_queue = LifoQueue()
         self.running = {}  # future -> (task, cluster name)
@@ -40,20 +43,9 @@ class DistributionService:
             time.sleep(0.1)
         return self.results, self.failed
 
-    def _capacity(self, client):
-        try:
-            if client.status != "running":
-                return 0
-            return sum(client.nthreads().values())
-        except Exception:
-            logger.warning(
-                "Could not reach cluster, treating it as down", exc_info=True
-            )
-            return 0
-
     def _check_clusters(self):
         for name, client in list(self.clients.items()):
-            if self._capacity(client) == 0:
+            if not self.verifier.is_healthy(client):
                 self._cluster_failed(name)
 
     def _cluster_failed(self, name):
@@ -107,7 +99,7 @@ class DistributionService:
     def _assign_tasks(self):
         for name, client in list(self.clients.items()):
             busy = sum(owner == name for _, owner in self.running.values())
-            for _ in range(self._capacity(client) - busy):
+            for _ in range(self.verifier.capacity(client) - busy):
                 task = self._next_task(name)
                 if task is None:
                     break
