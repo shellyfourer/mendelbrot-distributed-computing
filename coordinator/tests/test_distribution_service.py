@@ -5,6 +5,7 @@ Run with:  pip install pytest "dask[distributed]"
 Most tests use a fake client, so we decide exactly when something fails.
 The last test uses real Dask clusters and actually shuts one down.
 """
+
 import threading
 import time
 
@@ -49,8 +50,10 @@ class FakeClient:
         if self.hangs:
             return FakeFuture(done=False)
         if self.fails:
+
             def func(*_):
                 raise ValueError("cluster couldn't do it")
+
         return FakeFuture(func, args)
 
 
@@ -72,6 +75,7 @@ def make(clients, n):
 
 # --- LIFO ---
 
+
 def test_newest_task_goes_first():
     client = FakeClient(threads=1)
     make({"A": client}, 5).distribute()
@@ -88,6 +92,7 @@ def test_skipped_tasks_keep_their_order():
 
 
 # --- distributing ---
+
 
 def test_all_tasks_complete():
     clients = {name: FakeClient() for name in "ABC"}
@@ -108,6 +113,7 @@ def test_empty_queue():
 
 
 # --- cluster failures ---
+
 
 def test_dead_cluster_is_removed():
     client = FakeClient()
@@ -156,6 +162,7 @@ def test_all_clusters_down_raises():
 
 # --- never the same cluster twice ---
 
+
 def test_task_that_fails_on_b_is_done_by_another_cluster():
     clients = {"B": FakeClient(threads=1, fails=True), "A": FakeClient(threads=1)}
     results, failed = make(clients, 1).distribute()
@@ -181,14 +188,17 @@ def test_task_that_fails_everywhere_ends_up_in_failed():
 
 # --- the real thing ---
 
+
 def slow_square(n):
     time.sleep(1)
     return n * n
 
 
 def test_real_dask_cluster_dies_midway():
-    clusters = {n: LocalCluster(n_workers=2, threads_per_worker=1, dashboard_address=None)
-                for n in "ABC"}
+    clusters = {
+        n: LocalCluster(n_workers=2, threads_per_worker=1, dashboard_address=None)
+        for n in "ABC"
+    }
     clients = {n: c.get_client() for n, c in clusters.items()}
     timer = threading.Timer(2.5, clusters["B"].close)
     try:

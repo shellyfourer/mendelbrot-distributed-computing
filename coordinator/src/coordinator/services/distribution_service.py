@@ -31,7 +31,9 @@ class DistributionService:
         while not self.task_queue.empty() or self.running:
             self._check_clusters()
             if not self.clients:
-                raise RuntimeError("All clusters are down, tasks are still in the queue")
+                raise RuntimeError(
+                    "All clusters are down, tasks are still in the queue"
+                )
             self._drop_impossible_tasks()
             self._assign_tasks()
             self._collect_finished()
@@ -44,7 +46,9 @@ class DistributionService:
                 return 0
             return sum(client.nthreads().values())
         except Exception:
-            logger.warning("Could not reach cluster, treating it as down", exc_info=True)
+            logger.warning(
+                "Could not reach cluster, treating it as down", exc_info=True
+            )
             return 0
 
     def _check_clusters(self):
@@ -65,7 +69,11 @@ class DistributionService:
                     self.results.append(future.result(timeout=2))
                     continue
                 except Exception:
-                    logger.warning("Could not fetch result from %s, requeueing", name, exc_info=True)
+                    logger.warning(
+                        "Could not fetch result from %s, requeueing",
+                        name,
+                        exc_info=True,
+                    )
             self.task_queue.put(task)
 
     def _next_task(self, name):
@@ -87,7 +95,12 @@ class DistributionService:
             waiting.append(self.task_queue.get())
         for task in reversed(waiting):
             if set(self.clients) <= task.tried:
-                self.failed.append((task, f"failed on every available cluster, tried {sorted(task.tried)}"))
+                self.failed.append(
+                    (
+                        task,
+                        f"failed on every available cluster, tried {sorted(task.tried)}",
+                    )
+                )
             else:
                 self.task_queue.put(task)
 
@@ -116,7 +129,9 @@ class DistributionService:
                 result = future.result(timeout=5)
             except Exception as e:  # noqa: BLE001 - a task can raise anything
                 del self.running[future]
-                print(f"task {task.args} failed on {name} ({type(e).__name__}), requeueing")
+                print(
+                    f"task {task.args} failed on {name} ({type(e).__name__}), requeueing"
+                )
                 self.task_queue.put(task)
             else:
                 del self.running[future]
@@ -129,8 +144,10 @@ def work(n):
 
 
 if __name__ == "__main__":
-    clusters = {name: LocalCluster(n_workers=2, threads_per_worker=1, dashboard_address=None)
-                for name in ("A", "B", "C")}
+    clusters = {
+        name: LocalCluster(n_workers=2, threads_per_worker=1, dashboard_address=None)
+        for name in ("A", "B", "C")
+    }
     clients = {name: c.get_client() for name, c in clusters.items()}
 
     service = DistributionService(clients)
